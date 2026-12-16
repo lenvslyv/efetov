@@ -7,7 +7,6 @@ import type {
   AccountProfileInput,
   AccountRecord,
   AssignableRole,
-  DemoUser,
   SessionUser,
 } from "@/entities/user/types";
 
@@ -33,7 +32,6 @@ export const EMPTY_RUNTIME: RuntimeSnapshot = {
 };
 
 export interface AppApi {
-  listDemoUsers(): Promise<DemoUser[]>;
   authenticate(
     login: string,
     password: string,

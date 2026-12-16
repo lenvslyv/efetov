@@ -1,9 +1,6 @@
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { api } from "@/api/mock";
-import type { DemoUser } from "@/entities/user/types";
-import { ROLE_LABELS } from "@/entities/user/types";
 import { Button, Card, Label, TextInput } from "@/shared/ui";
 import { restoredPath } from "./recovery";
 import { loadSession } from "./session";
@@ -70,57 +67,5 @@ export function LoginForm() {
         </Button>
       </form>
     </Card>
-  );
-}
-
-export function QuickRoleCards() {
-  const { quickLogin } = useAuth();
-  const navigate = useNavigate();
-  const [users, setUsers] = useState<DemoUser[]>([]);
-
-  useEffect(() => {
-    void api.listDemoUsers().then(setUsers).catch(() => setUsers([]));
-  }, []);
-
-  return (
-    <section className="grid gap-4">
-      {users.map((item) => (
-        <Card key={item.id} className="p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="text-lg font-semibold">{ROLE_LABELS[item.role]}</div>
-              <div className="mt-1 text-sm text-slate-500">
-                Логин пользователя: {item.login}
-              </div>
-            </div>
-            <Button
-              variant="secondary"
-              type="button"
-              onClick={async () => {
-                if (await quickLogin(item.login, item.password)) {
-                  navigate(restoredPath(loadSession()!.id), { replace: true });
-                }
-              }}
-            >
-              Войти
-            </Button>
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-xl bg-slate-50 p-3">
-              <div className="mb-1.5 block text-xs font-bold text-slate-600">
-                Логин
-              </div>
-              <code>{item.login}</code>
-            </div>
-            <div className="rounded-xl bg-slate-50 p-3">
-              <div className="mb-1.5 block text-xs font-bold text-slate-600">
-                Пароль
-              </div>
-              <code>{item.password}</code>
-            </div>
-          </div>
-        </Card>
-      ))}
-    </section>
   );
 }

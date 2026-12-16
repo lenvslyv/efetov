@@ -1,6 +1,6 @@
 import type { Patient } from "@/entities/patient/types";
 import type { Permission } from "@/entities/user/roles";
-import type { AccountRecord, DemoUser, SessionUser } from "@/entities/user/types";
+import type { AccountRecord, SessionUser } from "@/entities/user/types";
 import { loadToken, markSessionEnd, saveToken, saveAuthenticated } from "@/features/auth/session";
 import { recordServerActivity } from "@/features/auth/serverActivity";
 import { ForbiddenError } from "./errors";
@@ -20,12 +20,6 @@ let snapshot: RuntimeSnapshot = EMPTY_RUNTIME;
 const listeners = new Set<() => void>();
 const patientRequests = new Map<string, Promise<Patient>>();
 let onUnauthorized: ((message: string) => void) | null = null;
-
-const DEMO_PASSWORDS: Record<string, string> = {
-  stationary_doctor: "Doctor123",
-  ambulatory_doctor: "Doctor123",
-  manager: "Manager123",
-};
 
 export function setUnauthorizedHandler(handler: ((message: string) => void) | null) {
   onUnauthorized = handler;
@@ -176,14 +170,6 @@ async function refreshRuntime(): Promise<RuntimeSnapshot> {
 }
 
 export const api: AppApi = {
-  async listDemoUsers() {
-    const items = await request<Array<Omit<DemoUser, "password">>>("/api/demo-users");
-    return items.map((item) => ({
-      ...item,
-      password: DEMO_PASSWORDS[item.login] ?? "",
-    }));
-  },
-
   async authenticate(login, password, details = "Успешная аутентификация") {
     const response = await fetch(`${API_ROOT}/api/login`, {
       method: "POST",

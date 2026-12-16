@@ -25,7 +25,6 @@ interface AuthContextValue {
   loginError: string;
   pwr: ReturnType<typeof powers>;
   login: (loginValue: string, password: string) => Promise<boolean>;
-  quickLogin: (loginValue: string, password: string) => Promise<boolean>;
   logout: (reason?: "manual" | "idle") => void;
   applyRole: (role: SessionUser["role"]) => void;
 }
@@ -142,11 +141,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [signIn]
   );
 
-  const quickLogin = useCallback(
-    (loginValue: string, password: string) => signIn(loginValue, password),
-    [signIn]
-  );
-
   const applyRole = useCallback(
     (role: SessionUser["role"]) => {
       if (!user || user.role === role) return;
@@ -176,11 +170,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginError,
       pwr: powers(user?.role),
       login,
-      quickLogin,
       logout,
       applyRole,
     }),
-    [user, loginError, login, quickLogin, logout, applyRole]
+    [user, loginError, login, logout, applyRole]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
